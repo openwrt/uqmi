@@ -5,6 +5,7 @@
 #include <talloc.h>
 
 #include <libubox/list.h>
+#include <libubox/usock.h>
 #include <libubox/utils.h>
 
 #include "qmi-enums.h"
@@ -157,14 +158,29 @@ struct qmi_dev *qmi_device_open(struct modem *modem, const char *path)
 {
 	struct qmi_dev *qmi;
 	struct ustream *us;
-	int fd;
+	struct stat st;
+	int fd, ret;
 
 	/* assert(qmi) */
 
-	fd = open(path, O_RDWR | O_EXCL | O_NONBLOCK | O_NOCTTY);
-	if (fd < 0) {
-		fprintf(stderr, "Failed to open device '%s': %s", path, strerror(errno));
+	ret = stat(path, &st);
+	if (ret < 0) {
+		fprintf(stderr, "Failed to stat device '%s': %s", path, strerror(errno));
 		return NULL;
+	}
+
+	if (S_ISSOCK(st.st_mode)) {
+		fd = usock(USOCK_UNIX | USOCK_TCP, path, NULL);
+		if (fd < 0) {
+			fprintf(stderr, "Failed to open unix socket '%s'", path);
+			return NULL;
+		}
+	} else {
+		fd = open(path, O_RDWR | O_EXCL | O_NONBLOCK | O_NOCTTY);
+		if (fd < 0) {
+			fprintf(stderr, "Failed to open device '%s': %s", path, strerror(errno));
+			return NULL;
+		}
 	}
 
 	qmi = talloc_zero(modem, struct qmi_dev);

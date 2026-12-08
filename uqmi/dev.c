@@ -26,6 +26,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
+
+#include <libubox/usock.h>
+
 #include "uqmi.h"
 #include "qmi-errors.h"
 #include "qmi-errors.c"
@@ -405,14 +408,29 @@ int qmi_device_open(struct qmi_dev *qmi, const char *path)
 		} u;
 	} __packed msgbuf;
 	struct ustream *us = &qmi->sf.stream;
-	int fd;
+	struct stat st;
+	int fd, ret;
 
 	uloop_init();
 
-	fd = open(path, O_RDWR | O_EXCL | O_NONBLOCK | O_NOCTTY);
-	if (fd < 0) {
-		fprintf(stderr, "Failed to open device '%s': %s", path, strerror(errno));
+	ret = stat(path, &st);
+	if (ret < 0) {
+		fprintf(stderr, "Failed to stat device '%s': %s", path, strerror(errno));
 		return -1;
+	}
+
+	if (S_ISSOCK(st.st_mode)) {
+		fd = usock(USOCK_UNIX | USOCK_TCP, path, NULL);
+		if (fd < 0) {
+			fprintf(stderr, "Failed to open unix socket '%s'", path);
+			return -1;
+		}
+	} else {
+		fd = open(path, O_RDWR | O_EXCL | O_NONBLOCK | O_NOCTTY);
+		if (fd < 0) {
+			fprintf(stderr, "Failed to open device '%s': %s", path, strerror(errno));
+			return -1;
+		}
 	}
 
 	us->notify_read = qmi_notify_read;
