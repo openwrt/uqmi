@@ -1,5 +1,6 @@
 
 #include <stddef.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <talloc.h>
 
@@ -161,8 +162,10 @@ struct qmi_dev *qmi_device_open(struct modem *modem, const char *path)
 	/* assert(qmi) */
 
 	fd = open(path, O_RDWR | O_EXCL | O_NONBLOCK | O_NOCTTY);
-	if (fd < 0)
+	if (fd < 0) {
+		fprintf(stderr, "Failed to open device '%s': %s", path, strerror(errno));
 		return NULL;
+	}
 
 	qmi = talloc_zero(modem, struct qmi_dev);
 	us = &qmi->sf.stream;

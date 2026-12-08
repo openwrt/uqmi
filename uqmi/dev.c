@@ -19,6 +19,7 @@
  * Boston, MA 02110-1301 USA.
  */
 
+#include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdlib.h>
@@ -409,8 +410,10 @@ int qmi_device_open(struct qmi_dev *qmi, const char *path)
 	uloop_init();
 
 	fd = open(path, O_RDWR | O_EXCL | O_NONBLOCK | O_NOCTTY);
-	if (fd < 0)
+	if (fd < 0) {
+		fprintf(stderr, "Failed to open device '%s': %s", path, strerror(errno));
 		return -1;
+	}
 
 	us->notify_read = qmi_notify_read;
 	ustream_fd_init(&qmi->sf, fd);
