@@ -379,6 +379,42 @@ cmd_dms_get_imei_prepare(struct qmi_dev *qmi, struct qmi_request *req, struct qm
 	return QMI_CMD_REQUEST;
 }
 
+static void cmd_dms_get_mac_address_cb(struct qmi_dev *qmi, struct qmi_request *req, struct qmi_msg *msg)
+{
+	struct qmi_dms_get_mac_address_response res;
+	char str[18];
+
+	if (qmi_parse_dms_get_mac_address_response(msg, &res) ||
+	    res.data.mac_address_n != 6) {
+		uqmi_add_error("Invalid MAC address in response");
+		return;
+	}
+
+	snprintf(str, sizeof(str), "%02x:%02x:%02x:%02x:%02x:%02x",
+		 res.data.mac_address[0], res.data.mac_address[1],
+		 res.data.mac_address[2], res.data.mac_address[3],
+		 res.data.mac_address[4], res.data.mac_address[5]);
+	blobmsg_add_string(&status, NULL, str);
+}
+
+static enum qmi_cmd_result
+cmd_dms_get_mac_address_prepare(struct qmi_dev *qmi, struct qmi_request *req, struct qmi_msg *msg, char *arg)
+{
+	struct qmi_dms_get_mac_address_request mac_req = {};
+
+	if (strcasecmp(arg, "wlan") == 0)
+		qmi_set(&mac_req, device, QMI_DMS_MAC_TYPE_WLAN);
+	else if (strcasecmp(arg, "bt") == 0)
+		qmi_set(&mac_req, device, QMI_DMS_MAC_TYPE_BT);
+	else {
+		uqmi_add_error("Invalid value (valid: wlan, bt)");
+		return QMI_CMD_EXIT;
+	}
+
+	qmi_set_dms_get_mac_address_request(msg, &mac_req);
+	return QMI_CMD_REQUEST;
+}
+
 #define cmd_dms_reset_cb no_cb
 static enum qmi_cmd_result
 cmd_dms_reset_prepare(struct qmi_dev *qmi, struct qmi_request *req, struct qmi_msg *msg, char *arg)
