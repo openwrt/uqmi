@@ -161,8 +161,10 @@ cmd_ctl_set_data_format_prepare(struct qmi_dev *qmi, struct qmi_request *req, st
 		return QMI_CMD_EXIT;
 	}
 
+	qmi_set(&sreq, format, QMI_CTL_DATA_FORMAT_QOS_FLOW_HEADER_ABSENT);
+	qmi_set(&sreq, protocol, mode);
 	qmi_set_ctl_set_data_format_request(msg, &sreq);
-	return QMI_CMD_DONE;
+	return QMI_CMD_REQUEST;
 }
 
 #include "commands-wds.c"

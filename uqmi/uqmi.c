@@ -69,6 +69,7 @@ static int usage(const char *progname)
 		"  --get-client-id <name>:           Connect and get Client ID for service <name>\n"
 		"                                    (implies --keep-client-id)\n"
 		"  --sync:                           Release all Client IDs\n"
+		"  --set-data-format <type>:         Set data format (type: 802.3|raw-ip)\n"
 		wds_helptext
 		dms_helptext
 		uim_helptext

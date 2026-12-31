@@ -43,6 +43,7 @@
 	__uqmi_command(wds_set_pdp_type, pdp-type, required, CMD_TYPE_OPTION), \
 	__uqmi_command(wds_no_roaming, no-roaming, required, CMD_TYPE_OPTION), \
 	__uqmi_command(wds_get_current_settings, get-current-settings, no, QMI_SERVICE_WDS), \
+	__uqmi_command(wds_bind_data_port, bind-data-port, required, QMI_SERVICE_WDS), \
 	__uqmi_command(wds_bind_mux, bind-mux, required, QMI_SERVICE_WDS), \
 	__uqmi_command(wds_ep_type, endpoint-type, required, CMD_TYPE_OPTION), \
 	__uqmi_command(wds_ep_iface, endpoint-iface, required, CMD_TYPE_OPTION), \
@@ -83,6 +84,7 @@
 		"    --no-roaming false|true         To allow roaming, set to false\n" \
 		"  --delete-profile <val>,#:         Delete profile number (3gpp, 3gpp2)\n" \
 		"  --get-current-settings:           Get current connection settings\n" \
+		"  --bind-data-port <port>:          Bind data session to SIO data port (a2-mux-rmnet<0-7>, or number)\n" \
 		"  --bind-mux <id>:                  Bind data session to QMAP multiplex (use with options below)\n" \
 		"    --endpoint-type <type>:         Set endpoint interface type (hsusb, pcie)\n" \
 		"    --endpoint-iface <number>:      Set endpoint interface number\n" \

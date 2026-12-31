@@ -481,6 +481,49 @@ cmd_wds_bind_mux_prepare(struct qmi_dev *qmi, struct qmi_request *req,
 	return QMI_CMD_REQUEST;
 }
 
+#define cmd_wds_bind_data_port_cb no_cb
+
+static bool
+wds_parse_sio_port(const char *arg, uint16_t *port)
+{
+	unsigned long val;
+	char *end;
+
+	if (!strncasecmp(arg, "a2-mux-rmnet", 12)) {
+		/* BAM-DMUX channels */
+		val = strtoul(arg + 12, &end, 10);
+		if (end == arg + 12 || *end || val > 7)
+			return false;
+
+		*port = QMI_SIO_PORT_A2_MUX_RMNET0 + val;
+		return true;
+	}
+
+	val = strtoul(arg, &end, 0);
+	if (end == arg || *end || !val || val > 0xffff)
+		return false;
+
+	*port = val;
+	return true;
+}
+
+static enum qmi_cmd_result
+cmd_wds_bind_data_port_prepare(struct qmi_dev *qmi, struct qmi_request *req,
+			       struct qmi_msg *msg, char *arg)
+{
+	struct qmi_wds_bind_data_port_request bind_req = {};
+	uint16_t port;
+
+	if (!wds_parse_sio_port(arg, &port)) {
+		uqmi_add_error("Invalid value (valid: a2-mux-rmnet<0-7> or SIO port number)");
+		return QMI_CMD_EXIT;
+	}
+
+	qmi_set(&bind_req, data_port, port);
+	qmi_set_wds_bind_data_port_request(msg, &bind_req);
+	return QMI_CMD_REQUEST;
+}
+
 #define cmd_wds_ep_iface_cb no_cb
 
 static enum qmi_cmd_result
